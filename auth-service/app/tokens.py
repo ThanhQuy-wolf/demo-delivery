@@ -11,7 +11,7 @@ import uuid
 
 import jwt
 
-from app.config import settings
+from app import config
 
 ALGORITHM = "HS256"
 ISSUER = "demo-delivery-auth"
@@ -35,17 +35,17 @@ def issue(username: str) -> str:
         "sub": username,
         "iss": ISSUER,
         "iat": now,
-        "exp": now + settings.jwt_ttl_seconds,
+        "exp": now + config.JWT_TTL_SECONDS,
         "jti": uuid.uuid4().hex,
     }
-    return jwt.encode(claims, settings.jwt_secret, algorithm=ALGORITHM)
+    return jwt.encode(claims, config.JWT_SECRET, algorithm=ALGORITHM)
 
 
 def decode(token: str) -> dict:
     try:
         claims = jwt.decode(
             token,
-            settings.jwt_secret,
+            config.JWT_SECRET,
             algorithms=[ALGORITHM],  # chốt thuật toán: không nhận "alg": "none" hay RS256 giả
             issuer=ISSUER,
             options={"require": ["sub", "exp", "iat", "jti"]},

@@ -8,7 +8,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app/ ./app/
 
-# Không chạy bằng root. JWT_SECRET và băm mật khẩu truyền lúc chạy qua env_file, không nằm trong image.
+# Không chạy bằng root.
 RUN useradd --create-home --uid 10001 service
 USER service
 

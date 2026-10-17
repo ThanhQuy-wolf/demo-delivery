@@ -15,7 +15,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from app import tokens
-from app.config import settings
+from app import config
 from app.passwords import verify_password
 
 app = FastAPI(
@@ -88,14 +88,14 @@ async def health():
 def login(body: LoginRequest):
     # Luôn băm mật khẩu kể cả khi sai username: thời gian phản hồi như nhau, kẻ dò không đoán
     # được username nào tồn tại.
-    password_ok = verify_password(body.password, settings.demo_password_hash)
-    user_ok = hmac.compare_digest(body.username.encode(), settings.demo_username.encode())
+    password_ok = verify_password(body.password, config.PASSWORD_HASH)
+    user_ok = hmac.compare_digest(body.username.encode(), config.USERNAME.encode())
     if not (password_ok and user_ok):
         raise ProblemError(401, "Invalid credentials", "Sai tên đăng nhập hoặc mật khẩu.")
     return LoginResponse(
-        access_token=tokens.issue(settings.demo_username),
-        expires_in=settings.jwt_ttl_seconds,
-        username=settings.demo_username,
+        access_token=tokens.issue(config.USERNAME),
+        expires_in=config.JWT_TTL_SECONDS,
+        username=config.USERNAME,
     )
 
 

@@ -1,4 +1,4 @@
-# Bí mật: JWT secret, key Goong
+# Bí mật: key Goong (delivery-quote-service/.env)
 .env
 
 # Cài bằng setup.exe / giải nén zip bản phát hành, không phải mã của repo này

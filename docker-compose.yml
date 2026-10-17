@@ -30,8 +30,7 @@ services:
 
   auth-service:
     build: ./auth-service
-    # .env ở thư mục này: DEMO_USERNAME, DEMO_PASSWORD_HASH, JWT_SECRET. Không chứa key Goong.
-    env_file: .env
+    # Không cần cấu hình: tài khoản demo / demo123 cố định, khoá JWT tự sinh lúc khởi động.
     restart: unless-stopped
     # healthcheck có sẵn trong auth-service/Dockerfile
 
