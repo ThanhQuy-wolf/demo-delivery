@@ -1,0 +1,14 @@
+.geo-result {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.geo-address {
+  margin: 12px 0 8px;
+  font-weight: 600;
+}
+
+.card .alert {
+  margin: 16px 0 0;
+}

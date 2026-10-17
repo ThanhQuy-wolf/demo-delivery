@@ -1,0 +1,20 @@
+.login-page {
+  max-width: 440px;
+  padding-top: max(32px, 8vh);
+}
+
+.login-card {
+  margin-bottom: 16px;
+}
+
+.login-card .alert {
+  margin: 12px 0;
+}
+
+.login-submit {
+  width: 100%;
+}
+
+.login-hint {
+  margin: 16px 0 0;
+}

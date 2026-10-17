@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Đăng nhập · Demo Delivery</title>
+  <link rel="stylesheet" href="/common/base.css">
+  <link rel="stylesheet" href="login.css">
+  <script type="module" src="login.js"></script>
+</head>
+<body>
+  <main class="page login-page">
+    <div class="card login-card">
+      <h1>Demo Delivery</h1>
+      <p class="muted">Đăng nhập để gọi <code>delivery-quote-service</code> qua API gateway.</p>
+
+      <p id="notice" class="alert" role="status" hidden></p>
+      <p id="error" class="alert alert-error" role="alert" hidden></p>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="username">Tên đăng nhập</label>
+          <input id="username" name="username" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Mật khẩu</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="form-actions">
+          <button class="btn login-submit" type="submit" id="submit">Đăng nhập</button>
+        </div>
+      </form>
+
+      <p class="muted login-hint">Tài khoản demo: <code>demo</code> / <code>demo123</code> (đổi trong <code>.env</code>).</p>
+    </div>
+
+    <section class="card flow" aria-labelledby="flow-title">
+      <div class="flow-head">
+        <h2 id="flow-title">Luồng API</h2>
+        <button type="button" class="btn-link" id="flow-clear">Xoá</button>
+      </div>
+      <p class="muted">Request trang này gửi tới gateway. Đăng nhập đúng thì chuyển trang ngay.</p>
+      <ol class="flow-list" id="flow-list"><li class="flow-empty">Chưa có request nào.</li></ol>
+    </section>
+  </main>
+</body>
+</html>

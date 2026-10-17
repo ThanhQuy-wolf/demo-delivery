@@ -1,0 +1,3 @@
+# LF cho mọi file văn bản: smoke.sh có CRLF thì bash báo lỗi khi chạy
+* text=auto eol=lf
+*.png binary

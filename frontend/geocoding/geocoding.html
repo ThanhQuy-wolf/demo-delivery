@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Geocoding · Demo Delivery</title>
+  <link rel="stylesheet" href="/common/base.css">
+  <link rel="stylesheet" href="geocoding.css">
+  <script type="module" src="geocoding.js"></script>
+</head>
+<body hidden>
+  <main class="page stack">
+    <header class="topbar">
+      <a class="btn btn-secondary" href="/dashboard/dashboard.html">← Dashboard</a>
+      <h1>Geocoding</h1>
+      <span class="user" data-username></span>
+      <button type="button" class="btn btn-secondary" data-logout>Đăng xuất</button>
+    </header>
+
+    <p class="lead">
+      Hai chiều của cùng một endpoint <code>GET /geocode</code>: truyền <code>address=</code> để
+      đổi địa chỉ thô thành toạ độ, hoặc <code>latlng=</code> để làm ngược lại.
+    </p>
+
+    <section class="card">
+      <h2>Địa chỉ → toạ độ</h2>
+      <form id="forward-form">
+        <label for="address">Địa chỉ thô (có thể viết lộn xộn)</label>
+        <input id="address" name="address" value="19 nguyen huu tho quan 7" autocomplete="off">
+        <div class="form-actions">
+          <button class="btn" type="submit">Tìm toạ độ</button>
+        </div>
+      </form>
+      <div class="geo-result" id="forward-result" hidden aria-live="polite">
+        <dl class="stats">
+          <div><dt>lat</dt><dd data-field="lat"></dd></div>
+          <div><dt>lng</dt><dd data-field="lng"></dd></div>
+        </dl>
+        <p class="geo-address" data-field="formatted_address"></p>
+        <button type="button" class="btn-link" id="use-coords">Dùng toạ độ này cho chiều ngược lại ↓</button>
+      </div>
+      <p class="alert alert-error" id="forward-error" role="alert" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2>Toạ độ → địa chỉ (reverse)</h2>
+      <form id="reverse-form">
+        <label for="latlng">Toạ độ dạng <code>lat,lng</code></label>
+        <input id="latlng" name="latlng" value="10.772,106.698" autocomplete="off" inputmode="decimal">
+        <div class="form-actions">
+          <button class="btn" type="submit">Tìm địa chỉ</button>
+        </div>
+      </form>
+      <div class="geo-result" id="reverse-result" hidden aria-live="polite">
+        <p class="geo-address" data-field="formatted_address"></p>
+        <p class="muted">place_id: <code data-field="place_id"></code></p>
+      </div>
+      <p class="alert alert-error" id="reverse-error" role="alert" hidden></p>
+    </section>
+
+    <section class="card flow" aria-labelledby="flow-title">
+      <div class="flow-head">
+        <h2 id="flow-title">Luồng API</h2>
+        <button type="button" class="btn-link" id="flow-clear">Xoá</button>
+      </div>
+      <p class="muted">Thử nhập địa chỉ vô nghĩa để xem lỗi 404 dạng <code>application/problem+json</code>.</p>
+      <ol class="flow-list" id="flow-list"><li class="flow-empty">Chưa có request nào.</li></ol>
+    </section>
+  </main>
+</body>
+</html>

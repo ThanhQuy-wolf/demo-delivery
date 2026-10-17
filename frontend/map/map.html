@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Map · Demo Delivery</title>
+  <link rel="stylesheet" href="/vendor/maplibre/maplibre-gl.css">
+  <link rel="stylesheet" href="/common/base.css">
+  <link rel="stylesheet" href="map.css">
+  <!-- MapLibre GL 4.7.1 chép sẵn trong frontend/vendor, không tải từ CDN. Script thường (không
+       module) nên chạy trước map.js và tạo biến toàn cục `maplibregl`. -->
+  <script src="/vendor/maplibre/maplibre-gl.js"></script>
+  <script type="module" src="map.js"></script>
+</head>
+<body hidden>
+  <main class="page page-wide stack">
+    <header class="topbar">
+      <a class="btn btn-secondary" href="/dashboard/dashboard.html">← Dashboard</a>
+      <h1>Map</h1>
+      <span class="user" data-username></span>
+      <button type="button" class="btn btn-secondary" data-logout>Đăng xuất</button>
+    </header>
+
+    <p class="lead">
+      Bản đồ nền lấy cấu hình từ <code>GET /map/config</code>. Bấm lên bản đồ để cắm điểm
+      <strong>A</strong>, bấm lần nữa để cắm <strong>B</strong>; trang gọi <code>POST /route</code>
+      và vẽ tuyến đường.
+    </p>
+
+    <section class="card map-card">
+      <div class="map-toolbar">
+        <div class="map-vehicle">
+          <label for="vehicle">Phương tiện</label>
+          <select id="vehicle">
+            <option value="bike" selected>Xe máy</option>
+            <option value="car">Ô tô</option>
+            <option value="taxi">Taxi</option>
+            <option value="truck">Xe tải</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-secondary" id="reset">Đặt lại</button>
+        <p class="map-status" id="status" aria-live="polite">Bấm lên bản đồ để đặt điểm A.</p>
+      </div>
+
+      <div class="map-frame">
+        <div id="map" class="map" aria-label="Bản đồ"></div>
+        <div class="map-loading" id="map-loading" hidden>Đang tải bản đồ nền...</div>
+        <div class="map-error alert alert-error" id="map-error" role="alert" hidden></div>
+      </div>
+
+      <dl class="stats map-stats" id="route-result" hidden>
+        <div><dt>A</dt><dd id="point-a"></dd></div>
+        <div><dt>B</dt><dd id="point-b"></dd></div>
+        <div><dt>Quãng đường</dt><dd id="route-distance"></dd></div>
+        <div><dt>Thời gian</dt><dd id="route-duration"></dd></div>
+      </dl>
+    </section>
+
+    <section class="card flow" aria-labelledby="flow-title">
+      <div class="flow-head">
+        <h2 id="flow-title">Luồng API</h2>
+        <button type="button" class="btn-link" id="flow-clear">Xoá</button>
+      </div>
+      <p class="muted">
+        Chỉ có request tới gateway. Ảnh bản đồ (tile) browser tải thẳng từ
+        <code>tiles.goong.io</code> — xem trong DevTools → Network.
+      </p>
+      <ol class="flow-list" id="flow-list"><li class="flow-empty">Chưa có request nào.</li></ol>
+    </section>
+  </main>
+</body>
+</html>

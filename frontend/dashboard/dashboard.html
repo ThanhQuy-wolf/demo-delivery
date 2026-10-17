@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Dashboard · Demo Delivery</title>
+  <link rel="stylesheet" href="/common/base.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <script type="module" src="dashboard.js"></script>
+</head>
+<!-- hidden cho tới khi dashboard.js xác nhận đã đăng nhập, tránh nháy nội dung -->
+<body hidden>
+  <main class="page">
+    <header class="topbar">
+      <h1>Demo Delivery</h1>
+      <span class="user">Xin chào, <strong data-username></strong></span>
+      <button type="button" class="btn btn-secondary" data-logout>Đăng xuất</button>
+    </header>
+
+    <p class="lead">
+      Mỗi thẻ là một tính năng của <code>delivery-quote-service</code>, gọi qua gateway tại
+      <code>/delivery/api/...</code>. Gateway kiểm JWT trước khi cho request đi tiếp.
+    </p>
+
+    <nav class="features" aria-label="Tính năng">
+      <a class="feature" href="/autocomplete/autocomplete.html" data-feature="autocomplete">
+        <span class="feature-step">1</span>
+        <span class="feature-title">Autocomplete</span>
+        <span class="feature-desc">Gõ địa chỉ, chọn gợi ý, lấy toạ độ chính xác.</span>
+        <code class="feature-api">GET /places/autocomplete → /places/detail</code>
+      </a>
+      <a class="feature" href="/geocoding/geocoding.html" data-feature="geocoding">
+        <span class="feature-step">2</span>
+        <span class="feature-title">Geocoding</span>
+        <span class="feature-desc">Địa chỉ thô → toạ độ, và toạ độ → địa chỉ.</span>
+        <code class="feature-api">GET /geocode?address= | ?latlng=</code>
+      </a>
+      <a class="feature" href="/distance/distance.html" data-feature="distance">
+        <span class="feature-step">3</span>
+        <span class="feature-title">Distance Matrix</span>
+        <span class="feature-desc">Hai địa chỉ + phương tiện → quãng đường, thời gian, phí ship.</span>
+        <code class="feature-api">POST /quote</code>
+      </a>
+      <a class="feature" href="/map/map.html" data-feature="map">
+        <span class="feature-step">4</span>
+        <span class="feature-title">Map</span>
+        <span class="feature-desc">Bản đồ nền Goong, cắm điểm A/B và vẽ tuyến đường.</span>
+        <code class="feature-api">GET /map/config · POST /route</code>
+      </a>
+    </nav>
+  </main>
+</body>
+</html>

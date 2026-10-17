@@ -1,0 +1,9 @@
+.session-line {
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.result-address {
+  margin: 12px 0;
+  font-weight: 600;
+}

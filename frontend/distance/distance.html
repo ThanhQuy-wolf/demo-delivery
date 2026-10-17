@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Distance Matrix · Demo Delivery</title>
+  <link rel="stylesheet" href="/common/base.css">
+  <link rel="stylesheet" href="distance.css">
+  <script type="module" src="distance.js"></script>
+</head>
+<body hidden>
+  <main class="page stack">
+    <header class="topbar">
+      <a class="btn btn-secondary" href="/dashboard/dashboard.html">← Dashboard</a>
+      <h1>Distance Matrix</h1>
+      <span class="user" data-username></span>
+      <button type="button" class="btn btn-secondary" data-logout>Đăng xuất</button>
+    </header>
+
+    <p class="lead">
+      Chọn điểm lấy hàng và điểm giao (qua Autocomplete), chọn phương tiện, rồi gọi
+      <code>POST /quote</code> để lấy quãng đường thực tế, thời gian và phí ship.
+    </p>
+
+    <form class="card" id="quote-form">
+      <div class="field picker" id="picker-origin">
+        <label for="origin">Điểm lấy hàng (A)</label>
+        <div class="combo">
+          <input id="origin" placeholder="Ví dụ: chợ Bến Thành" autocomplete="off">
+          <ul class="suggestions" hidden></ul>
+        </div>
+        <p class="picked"></p>
+      </div>
+      <div class="field picker" id="picker-destination">
+        <label for="destination">Điểm giao (B)</label>
+        <div class="combo">
+          <input id="destination" placeholder="Ví dụ: đại học Tôn Đức Thắng" autocomplete="off">
+          <ul class="suggestions" hidden></ul>
+        </div>
+        <p class="picked"></p>
+      </div>
+      <div class="field">
+        <label for="vehicle">Phương tiện</label>
+        <select id="vehicle" name="vehicle">
+          <option value="bike" selected>Xe máy (bike)</option>
+          <option value="car">Ô tô (car)</option>
+          <option value="taxi">Taxi (taxi)</option>
+          <option value="truck">Xe tải (truck)</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button class="btn" type="submit" id="quote-button" disabled>Báo giá</button>
+      </div>
+      <p class="muted quote-hint" id="quote-hint">Chọn đủ hai địa chỉ từ danh sách gợi ý để bật nút Báo giá.</p>
+    </form>
+
+    <section class="card" id="result" hidden aria-live="polite">
+      <h2>Kết quả</h2>
+      <dl class="stats">
+        <div><dt>Quãng đường</dt><dd id="distance"></dd></div>
+        <div><dt>Thời gian</dt><dd id="duration"></dd></div>
+        <div class="stat-fee"><dt>Phí ship</dt><dd id="fee"></dd></div>
+      </dl>
+      <details>
+        <summary>Request và response của POST /quote</summary>
+        <pre class="json" id="exchange"></pre>
+      </details>
+    </section>
+
+    <p id="error" class="alert alert-error" role="alert" hidden></p>
+
+    <section class="card flow" aria-labelledby="flow-title">
+      <div class="flow-head">
+        <h2 id="flow-title">Luồng API</h2>
+        <button type="button" class="btn-link" id="flow-clear">Xoá</button>
+      </div>
+      <p class="muted">Mỗi địa chỉ: autocomplete → detail. Sau đó một lần POST /quote.</p>
+      <ol class="flow-list" id="flow-list"><li class="flow-empty">Chưa có request nào.</li></ol>
+    </section>
+  </main>
+</body>
+</html>

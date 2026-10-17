@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Autocomplete · Demo Delivery</title>
+  <link rel="stylesheet" href="/common/base.css">
+  <link rel="stylesheet" href="autocomplete.css">
+  <script type="module" src="autocomplete.js"></script>
+</head>
+<body hidden>
+  <main class="page stack">
+    <header class="topbar">
+      <a class="btn btn-secondary" href="/dashboard/dashboard.html">← Dashboard</a>
+      <h1>Autocomplete</h1>
+      <span class="user" data-username></span>
+      <button type="button" class="btn btn-secondary" data-logout>Đăng xuất</button>
+    </header>
+
+    <p class="lead">
+      Gõ địa chỉ → sau 300 ms ngừng gõ, gọi <code>/places/autocomplete</code> kèm một
+      <em>session token</em> → chọn gợi ý → gọi <code>/places/detail</code> với đúng token đó để
+      lấy toạ độ. Cả phiên gõ chỉ tính tiền một lần.
+    </p>
+
+    <section class="card">
+      <label for="address">Địa chỉ</label>
+      <div class="combo">
+        <input id="address" placeholder="Ví dụ: chợ Bến Thành" autocomplete="off"
+               role="combobox" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false">
+        <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
+      </div>
+      <p class="muted session-line">Session token hiện tại: <code id="session"></code></p>
+    </section>
+
+    <section class="card" id="result" hidden aria-live="polite">
+      <h2>Toạ độ đã chọn</h2>
+      <dl class="stats">
+        <div><dt>Vĩ độ (lat)</dt><dd id="lat"></dd></div>
+        <div><dt>Kinh độ (lng)</dt><dd id="lng"></dd></div>
+      </dl>
+      <p class="result-address" id="formatted-address"></p>
+      <details>
+        <summary>JSON trả về từ /places/detail</summary>
+        <pre class="json" id="result-json"></pre>
+      </details>
+    </section>
+
+    <p id="error" class="alert alert-error" role="alert" hidden></p>
+
+    <section class="card flow" aria-labelledby="flow-title">
+      <div class="flow-head">
+        <h2 id="flow-title">Luồng API</h2>
+        <button type="button" class="btn-link" id="flow-clear">Xoá</button>
+      </div>
+      <p class="muted">Để ý: các lần gõ và lần chọn dùng chung một <code>session=</code>.</p>
+      <ol class="flow-list" id="flow-list"><li class="flow-empty">Chưa có request nào.</li></ol>
+    </section>
+  </main>
+</body>
+</html>

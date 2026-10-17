@@ -1,0 +1,12 @@
+{
+  "name": "demo-delivery-e2e",
+  "private": true,
+  "description": "Test E2E cho demo-delivery: Playwright dùng Chrome có sẵn trên máy (channel=chrome), không tải trình duyệt.",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

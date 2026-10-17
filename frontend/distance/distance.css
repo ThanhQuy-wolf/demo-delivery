@@ -1,0 +1,11 @@
+.quote-hint {
+  margin: 10px 0 0;
+}
+
+.stat-fee dd {
+  color: var(--accent);
+}
+
+#result details {
+  margin-top: 14px;
+}

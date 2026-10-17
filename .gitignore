@@ -1,0 +1,14 @@
+# Bí mật: JWT secret, key Goong
+.env
+
+# Cài bằng setup.exe / giải nén zip bản phát hành, không phải mã của repo này
+delivery-quote-service/
+
+__pycache__/
+*.pyc
+.venv/
+
+# Playwright
+tests/e2e/node_modules/
+tests/e2e/test-results/
+tests/e2e/playwright-report/
