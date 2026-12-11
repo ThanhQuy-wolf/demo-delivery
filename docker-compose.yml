@@ -34,7 +34,7 @@ services:
     restart: unless-stopped
     # healthcheck có sẵn trong auth-service/Dockerfile
 
-  # Cài bằng setup.exe (hoặc giải nén zip) bản phát hành v1.0.0, dùng nguyên, không sửa code.
+  # Cài bằng setup.exe (hoặc giải nén zip) bản phát hành v1.2.0, dùng nguyên, không sửa code.
   # Khối này chép từ README của service, phần "Gắn vào docker-compose có sẵn".
   delivery-quote:
     build: ./delivery-quote-service
