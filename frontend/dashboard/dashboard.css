@@ -55,3 +55,28 @@
   color: var(--accent);
   overflow-wrap: anywhere;
 }
+
+/* Thẻ tính năng mới: trải hết hai cột, viền nhấn */
+.feature-wide {
+  grid-column: 1 / -1;
+  min-height: 0;
+  border-color: var(--accent);
+}
+
+@media (max-width: 600px) {
+  .feature-wide {
+    grid-column: auto;
+  }
+}
+
+.feature-new {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+}

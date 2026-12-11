@@ -5,6 +5,7 @@
 set -u
 G="${GATEWAY:-http://localhost:8080}"
 QUOTE='{"origin":{"lat":10.7770,"lng":106.6953},"destination":{"lat":10.8700,"lng":106.8030},"vehicle":"bike"}'
+MULTI='{"pickup":{"lat":10.77253,"lng":106.69804},"drops":[{"lat":10.795,"lng":106.7218},{"lat":10.7323,"lng":106.6996},{"lat":10.7875,"lng":106.7053}]}'
 fail=0
 
 check() { # check <tên> <mã mong đợi> <mã thực tế>
@@ -33,6 +34,19 @@ code=$(curl -s -o /tmp/smoke-body -w '%{http_code}' -X POST "$G/delivery/api/quo
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d "$QUOTE")
 check "POST /delivery/api/quote có token -> 200" 200 "$code"
 echo "      $(cat /tmp/smoke-body)"
+
+# 4b. Báo giá nhiều điểm (v1.2.0), gọi hai lần: lần 2 mọi cặp lấy từ cache -> "requests":0
+code=$(curl -s -o /tmp/smoke-body -w '%{http_code}' -X POST "$G/delivery/api/quote/multi" \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d "$MULTI")
+check "POST /delivery/api/quote/multi -> 200" 200 "$code"
+echo "      $(grep -o '"order":[^]]*]\|"matrix":{[^}]*}' /tmp/smoke-body | tr '\n' ' ')"
+curl -s -o /tmp/smoke-body -X POST "$G/delivery/api/quote/multi" \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d "$MULTI"
+matrix=$(grep -o '"matrix":{[^}]*}' /tmp/smoke-body)
+case "$matrix" in
+  *'"requests":0,'*) echo "PASS  gọi lại cùng điểm -> không request nào tới Goong ($matrix)" ;;
+  *) echo "FAIL  gọi lại cùng điểm vẫn gọi Goong: $matrix"; fail=1 ;;
+esac
 
 # 5. Đăng xuất -> token cũ hết dùng được
 curl -s -o /dev/null -X POST "$G/auth/logout" -H "Authorization: Bearer $TOKEN"

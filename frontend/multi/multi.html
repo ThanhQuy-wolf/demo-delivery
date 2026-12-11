@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Giao nhiều điểm · Demo Delivery</title>
+  <link rel="stylesheet" href="/vendor/maplibre/maplibre-gl.css">
+  <link rel="stylesheet" href="/common/base.css">
+  <link rel="stylesheet" href="/map/map.css">
+  <link rel="stylesheet" href="multi.css">
+  <script src="/vendor/maplibre/maplibre-gl.js"></script>
+  <script type="module" src="multi.js"></script>
+</head>
+<body hidden>
+  <main class="page page-wide stack">
+    <header class="topbar">
+      <a class="btn btn-secondary" href="/dashboard/dashboard.html">← Dashboard</a>
+      <h1>Giao nhiều điểm</h1>
+      <span class="user" data-username></span>
+      <button type="button" class="btn btn-secondary" data-logout>Đăng xuất</button>
+    </header>
+
+    <p class="lead">
+      Một điểm lấy hàng <strong>A</strong> và tối đa <strong>8</strong> điểm giao. Một lần
+      <code>POST /quote/multi</code> trả về thứ tự giao ngắn nhất và giá của mọi loại xe; sau đó
+      <code>POST /route</code> với <code>stops</code> vẽ tuyến qua tất cả các điểm.
+      <span class="provider-badge" id="provider" hidden></span>
+    </p>
+
+    <div class="multi-layout">
+      <form class="card multi-form" id="multi-form" novalidate>
+        <h2>Điểm dừng</h2>
+
+        <div class="stop is-pickup">
+          <span class="stop-badge">A</span>
+          <div class="field picker" id="picker-pickup">
+            <label for="pickup">Điểm lấy hàng</label>
+            <div class="combo">
+              <input id="pickup" placeholder="Ví dụ: chợ Bến Thành" autocomplete="off">
+              <ul class="suggestions" hidden></ul>
+            </div>
+            <p class="picked"></p>
+          </div>
+        </div>
+
+        <ol class="drops" id="drops"></ol>
+
+        <button type="button" class="btn-link add-drop" id="add-drop">+ Thêm điểm giao</button>
+
+        <label class="check">
+          <input type="checkbox" id="optimize" checked>
+          <span>Tự sắp thứ tự giao ngắn nhất (<code>optimize: true</code>)</span>
+        </label>
+
+        <div class="form-actions">
+          <button class="btn" type="submit" id="quote-button" disabled>Báo giá</button>
+          <button class="btn btn-secondary" type="button" id="sample">Điền 5 điểm mẫu</button>
+          <button class="btn btn-secondary" type="button" id="reset">Xoá hết</button>
+        </div>
+        <p class="muted quote-hint" id="quote-hint"></p>
+      </form>
+
+      <section class="card map-card">
+        <div class="map-frame">
+          <div id="map" class="map" aria-label="Bản đồ"></div>
+          <div class="map-loading" id="map-loading" hidden>Đang tải bản đồ nền...</div>
+          <div class="map-error alert alert-error" id="map-error" role="alert" hidden></div>
+        </div>
+        <p class="muted map-hint">
+          Bấm lên bản đồ để thêm điểm: lần đầu là <strong>A</strong>, các lần sau là điểm giao.
+          Số trên ghim là thứ tự bạn nhập; thứ tự giao thật hiện ở phần Kết quả.
+        </p>
+      </section>
+    </div>
+
+    <p id="error" class="alert alert-error" role="alert" hidden></p>
+
+    <section class="card" id="result" hidden aria-live="polite">
+      <h2>Kết quả</h2>
+      <p class="order" id="order"></p>
+      <div class="table-scroll">
+        <table class="vehicle-table">
+          <caption>Giá mọi loại xe trong một lần gọi. Chọn một xe để vẽ tuyến của xe đó.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Xe</th>
+              <th scope="col">Quãng đường</th>
+              <th scope="col">Thời gian</th>
+              <th scope="col">Phí mở cửa</th>
+              <th scope="col">Theo km</th>
+              <th scope="col">Phụ phí điểm</th>
+              <th scope="col">Tổng</th>
+            </tr>
+          </thead>
+          <tbody id="vehicle-rows"></tbody>
+        </table>
+      </div>
+      <p class="muted" id="route-note"></p>
+      <details>
+        <summary>Request và response của POST /quote/multi</summary>
+        <pre class="json" id="exchange"></pre>
+      </details>
+    </section>
+
+    <section class="card batching" id="batching" hidden>
+      <div class="flow-head">
+        <h2>Gom request Distance Matrix</h2>
+        <button type="button" class="btn btn-secondary" id="requote">Gọi lại cùng điểm</button>
+      </div>
+      <p class="muted">
+        Goong tính tiền theo <strong>số ô</strong> của ma trận, còn mỗi request thêm là một vòng
+        mạng 0,3–2 giây. Service hỏi quãng đường giữa mọi cặp điểm (bằng xe máy) để sắp thứ tự,
+        rồi với từng loại xe chỉ hỏi các chặng của tuyến đã chọn. Cặp đã hỏi trong 10 phút lấy từ
+        cache; các cặp còn thiếu được <strong>gom thành ít request nhất</strong>, cân giữa số ô và
+        số request. Các con số dưới đây do service trả về trong trường <code>matrix</code>.
+      </p>
+      <dl class="stats" id="matrix-stats">
+        <div><dt>Request tới Goong</dt><dd id="stat-requests"></dd></div>
+        <div><dt>Ô tính tiền</dt><dd id="stat-elements"></dd></div>
+        <div><dt>Cặp lấy từ cache</dt><dd id="stat-cached"></dd></div>
+      </dl>
+      <p class="cache-note" id="cache-note" hidden>
+        Mọi cặp điểm đã có trong cache: lần báo giá này không gửi request nào tới Goong, không tốn tiền.
+      </p>
+      <div class="table-scroll">
+        <table class="history-table">
+          <caption>Các lần gọi trong trang này</caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Điểm giao</th>
+              <th scope="col">Sắp thứ tự</th>
+              <th scope="col">Request</th>
+              <th scope="col">Ô tính tiền</th>
+              <th scope="col">Từ cache</th>
+              <th scope="col">Thời gian</th>
+            </tr>
+          </thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+      </div>
+      <ol class="try-list muted">
+        <li>Bấm <strong>Gọi lại cùng điểm</strong>: 0 request, mọi cặp lấy từ cache.</li>
+        <li>Thêm một điểm giao rồi báo giá: service chỉ hỏi các cặp có điểm mới.</li>
+        <li>Bỏ chọn <em>Tự sắp thứ tự</em>: không cần ma trận đầy đủ, chỉ hỏi các chặng của tuyến.</li>
+      </ol>
+    </section>
+
+    <section class="card flow" aria-labelledby="flow-title">
+      <div class="flow-head">
+        <h2 id="flow-title">Luồng API</h2>
+        <button type="button" class="btn-link" id="flow-clear">Xoá</button>
+      </div>
+      <p class="muted">
+        Mỗi lần báo giá: một <code>POST /quote/multi</code> rồi một <code>POST /route</code>. Gom
+        request xảy ra bên trong service (giữa service và Goong) nên không thấy ở đây; xem số
+        liệu ở khung Gom request phía trên.
+      </p>
+      <ol class="flow-list" id="flow-list"><li class="flow-empty">Chưa có request nào.</li></ol>
+    </section>
+  </main>
+
+  <template id="drop-template">
+    <li class="stop is-drop">
+      <span class="stop-badge"></span>
+      <div class="field picker">
+        <label></label>
+        <div class="combo">
+          <input placeholder="Gõ địa chỉ giao hàng" autocomplete="off">
+          <ul class="suggestions" hidden></ul>
+        </div>
+        <p class="picked"></p>
+      </div>
+      <button type="button" class="btn-link stop-remove">Bỏ</button>
+    </li>
+  </template>
+</body>
+</html>

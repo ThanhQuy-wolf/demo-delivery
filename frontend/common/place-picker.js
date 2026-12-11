@@ -1,4 +1,4 @@
-// Ô nhập địa chỉ có gợi ý, dùng chung cho trang Distance và Map.
+// Ô nhập địa chỉ có gợi ý, dùng chung cho trang Distance và Giao nhiều điểm.
 // Cùng luồng với trang Autocomplete (xem autocomplete/autocomplete.js có giải thích từng bước):
 //   gõ -> chờ 300 ms -> GET /places/autocomplete?q=&session=
 //      -> chọn -> GET /places/detail?place_id=&session=  (gửi lại ĐÚNG session đó)
@@ -127,8 +127,19 @@ export function createPlacePicker(root, { onSelect, onClear } = {}) {
 
   return {
     clear() {
+      clearTimeout(timer);
+      latestQuery++; // bỏ gợi ý đang chờ
       input.value = '';
       picked.textContent = '';
+      hide();
+    },
+    // Điền sẵn một điểm không qua Autocomplete (bấm bản đồ, dữ liệu mẫu). Không gọi onSelect:
+    // trang gọi hàm này là trang đã biết toạ độ.
+    fill(text, lat, lng) {
+      clearTimeout(timer);
+      latestQuery++;
+      input.value = text;
+      picked.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
       hide();
     },
   };

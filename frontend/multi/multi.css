@@ -1,0 +1,250 @@
+/* Trang Giao nhiều điểm. Dùng lại khung bản đồ và ghim của /map/map.css. */
+
+.provider-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 0.85rem;
+  white-space: normal;
+}
+
+/* Form bên trái, bản đồ bên phải; màn hẹp thì xếp dọc */
+.multi-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .multi-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.multi-layout > .card {
+  margin: 0;
+}
+
+.map-card .map {
+  height: min(68vh, 620px);
+}
+
+.map-hint {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+}
+
+/* ---------------------------------------------------------------- điểm dừng */
+.drops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stop {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.stop .field {
+  margin: 0;
+}
+
+.stop-badge {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-top: 26px; /* thẳng hàng với ô nhập, dưới nhãn */
+  border-radius: 50%;
+  background: var(--text);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.stop.is-pickup .stop-badge {
+  background: var(--accent);
+}
+
+.stop-remove {
+  margin-top: 30px;
+}
+
+.add-drop {
+  margin: 10px 0 4px;
+}
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 12px 0 0;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.check input {
+  margin-top: 4px;
+}
+
+.quote-hint {
+  margin: 10px 0 0;
+}
+
+/* Ghim điểm giao: cùng hình với ghim A/B, màu chữ đậm */
+.map-pin.is-drop {
+  background: var(--text);
+}
+
+/* ---------------------------------------------------------------- kết quả */
+.order {
+  margin: 0 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+}
+
+.order-path {
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+}
+
+.order-note {
+  color: var(--muted);
+}
+
+.order-note.is-saved {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+/* Bảng rộng hơn màn điện thoại thì cuộn trong khung, không làm cả trang tràn ngang */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vehicle-table,
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vehicle-table caption,
+.history-table caption {
+  caption-side: top;
+  text-align: left;
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding-bottom: 6px;
+}
+
+.vehicle-table th,
+.vehicle-table td,
+.history-table th,
+.history-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.vehicle-table th:first-child,
+.history-table th:first-child,
+.history-table td:first-child {
+  text-align: left;
+}
+
+.vehicle-table thead th,
+.history-table thead th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.vehicle-choice {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vehicle-table tr.is-selected {
+  background: var(--accent-soft);
+}
+
+.vehicle-total {
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.vehicle-table tr.is-unavailable {
+  color: var(--muted);
+}
+
+.vehicle-table tr.is-unavailable .vehicle-choice {
+  cursor: not-allowed;
+}
+
+.vehicle-reason {
+  text-align: left !important;
+  white-space: normal !important;
+}
+
+#route-note {
+  margin: 10px 0 0;
+}
+
+#result details {
+  margin-top: 12px;
+}
+
+/* ---------------------------------------------------------------- gom request */
+.batching .stats {
+  margin: 14px 0;
+}
+
+.cache-note {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.history-table tr.is-cached td {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.try-list {
+  margin: 12px 0 0;
+  padding-left: 20px;
+}
+
+@media (max-width: 600px) {
+  .stop {
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .stop-badge {
+    width: 26px;
+    height: 26px;
+  }
+}

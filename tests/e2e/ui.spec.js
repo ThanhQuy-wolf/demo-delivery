@@ -1,8 +1,8 @@
-// Kiểm luồng người dùng thật trên Chrome: đăng nhập, 4 trang tính năng với Goong thật,
+// Kiểm luồng người dùng thật trên Chrome: đăng nhập, 5 trang tính năng với Goong thật,
 // khung "Luồng API", đăng xuất.
 const { test, expect } = require('@playwright/test');
 
-const FEATURES = ['autocomplete', 'geocoding', 'distance', 'map'];
+const FEATURES = ['autocomplete', 'geocoding', 'distance', 'map', 'multi'];
 
 async function login(page, next) {
   await page.goto(next ? `/login/login.html?next=${encodeURIComponent(next)}` : '/login/login.html');
@@ -61,12 +61,12 @@ test('login sai: báo lỗi rõ ràng, khung Luồng API ghi 401', async ({ page
   expect(page.url()).toContain('/login/login.html');
 });
 
-test('login → dashboard có 4 thẻ, mỗi thẻ mở đúng trang', async ({ page }) => {
+test('login → dashboard có 5 thẻ, mỗi thẻ mở đúng trang', async ({ page }) => {
   await login(page);
   await expect(page.locator('[data-username]').first()).toHaveText('demo');
   const cards = page.locator('.feature');
-  await expect(cards).toHaveCount(4);
-  await expect(cards).toHaveText([/Autocomplete/, /Geocoding/, /Distance Matrix/, /Map/]);
+  await expect(cards).toHaveCount(5);
+  await expect(cards).toHaveText([/Autocomplete/, /Geocoding/, /Distance Matrix/, /Map/, /Giao nhiều điểm/]);
   for (const name of FEATURES) {
     await page.click(`[data-feature="${name}"]`);
     await page.waitForURL(`**/${name}/${name}.html`);
@@ -179,6 +179,53 @@ test('Map: lấy /map/config, cắm A/B, vẽ tuyến từ /route', async ({ pag
   await expect(page.locator('#route-distance')).toHaveText(/km$/);
   expectFlow(await flow(page), 'POST', '/delivery/api/route');
   await page.screenshot({ path: testInfo.outputPath('map.png') });
+});
+
+test('Giao nhiều điểm: 5 điểm mẫu → thứ tự giao, giá mọi xe, tuyến, gom request và cache', async ({ page }, testInfo) => {
+  await login(page, '/multi/multi.html');
+  await expect(page.locator('#provider')).toContainText('Nhà cung cấp');
+  await expect(page.locator('#quote-button')).toBeDisabled();
+
+  await page.click('#sample');
+  await expect(page.locator('.map-pin.is-a')).toHaveCount(1);
+  await expect(page.locator('.map-pin.is-drop')).toHaveCount(5);
+  await expect(page.locator('#quote-button')).toBeEnabled();
+  await page.click('#quote-button');
+
+  // Thứ tự giao là một hoán vị của 1..5, bắt đầu từ A
+  await expect(page.locator('#result')).toBeVisible();
+  const path = await page.locator('.order-path').textContent();
+  const numbers = path.split(' → ');
+  expect(numbers[0]).toBe('A');
+  expect(numbers.slice(1).sort()).toEqual(['1', '2', '3', '4', '5']);
+
+  // Một dòng cho mỗi xe, xe máy có giá
+  await expect(page.locator('#vehicle-rows tr')).toHaveCount(4);
+  await expect(page.locator('#vehicle-rows tr[data-vehicle="bike"] .vehicle-total')).toHaveText(/₫/);
+  await expect(page.locator('#route-note')).toContainText('Tuyến trên bản đồ', { timeout: 30_000 });
+
+  // Khung gom request: lần 1 có số liệu; "Gọi lại cùng điểm" thì 0 request, toàn bộ từ cache
+  await expect(page.locator('#batching')).toBeVisible();
+  await expect(page.locator('#history-rows tr')).toHaveCount(1);
+  await page.click('#requote');
+  await expect(page.locator('#history-rows tr')).toHaveCount(2);
+  await expect(page.locator('#history-rows tr').nth(1)).toHaveClass(/is-cached/);
+  await expect(page.locator('#stat-requests')).toHaveText('0');
+  await expect(page.locator('#cache-note')).toBeVisible();
+
+  // Đổi xe: giá đã có sẵn, chỉ vẽ lại tuyến. Chờ tuyến của lần gọi lại vẽ xong trước khi đếm.
+  await expect(page.locator('#route-note')).toContainText('Tuyến trên bản đồ: Xe máy', { timeout: 30_000 });
+  const routesBefore = (await flow(page)).filter((e) => e.url.endsWith('/delivery/api/route')).length;
+  await page.check('#vehicle-rows tr[data-vehicle="car"] input[type="radio"]');
+  await expect(page.locator('#route-note')).toContainText('Tuyến trên bản đồ: Ô tô', { timeout: 30_000 });
+  const entries = await flow(page);
+  expect(entries.filter((e) => e.url.endsWith('/delivery/api/route')).length).toBe(routesBefore + 1);
+  expectFlow(entries, 'GET', '/delivery/api/provider');
+  expectFlow(entries, 'POST', '/delivery/api/quote/multi');
+  expectFlow(entries, 'POST', '/delivery/api/route');
+  // Điểm mẫu có sẵn toạ độ: không tốn lượt Autocomplete
+  expect(entries.some((e) => e.url.includes('/places/'))).toBe(false);
+  await page.screenshot({ path: testInfo.outputPath('multi.png'), fullPage: true });
 });
 
 test('Đăng xuất: về login, token bị xoá và bị thu hồi, không gọi API được nữa', async ({ page }) => {
